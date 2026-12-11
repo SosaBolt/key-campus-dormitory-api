@@ -1,0 +1,1 @@
+import {Router} from 'express';import auth from './auth.routes.js';import rooms from './rooms.routes.js';import stays from './stays.routes.js';import requests from './requests.routes.js';import audit from './audit.routes.js';const r=Router();r.use('/auth',auth);r.use('/rooms',rooms);r.use('/stays',stays);r.use('/requests',requests);r.use('/audit',audit);export default r;

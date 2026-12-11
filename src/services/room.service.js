@@ -1,0 +1,3 @@
+import {prisma} from '../config/prisma.js';import {HttpError} from '../utils/http-error.js';
+const include={stays:{where:{status:'ACTIVE'},select:{id:true,startsAt:true,user:{select:{fullName:true}}}}};
+export const roomService={list:()=>prisma.room.findMany({orderBy:[{building:'asc'},{floor:'asc'},{number:'asc'}],include}),async get(id){const r=await prisma.room.findUnique({where:{id},include});if(!r)throw new HttpError(404,'Комната не найдена');return r},create:d=>prisma.room.create({data:d}),async update(id,d){await roomService.get(id);return prisma.room.update({where:{id},data:d})},async remove(id){await roomService.get(id);return prisma.room.delete({where:{id}})}};

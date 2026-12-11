@@ -1,0 +1,9 @@
+import {z} from 'zod'; const uuid=z.string().uuid();
+export const registerSchema=z.object({email:z.string().email().max(255).transform(v=>v.toLowerCase()),fullName:z.string().trim().min(2).max(120),password:z.string().min(10).max(128)}).strict();
+export const loginSchema=z.object({email:z.string().email().transform(v=>v.toLowerCase()),password:z.string().min(1).max(128)}).strict();
+export const roomSchema=z.object({number:z.string().trim().min(1).max(20),floor:z.number().int().min(0).max(100),beds:z.number().int().min(1).max(20),building:z.string().trim().min(1).max(60),description:z.string().max(500).nullable().optional()}).strict();
+export const roomPatchSchema=roomSchema.partial().refine(v=>Object.keys(v).length>0,'Передайте поле');
+export const stayCreateSchema=z.object({userId:uuid,roomId:uuid,startsAt:z.coerce.date(),endsAt:z.coerce.date().nullable().optional()}).strict().refine(v=>!v.endsAt||v.endsAt>v.startsAt,'Дата окончания должна быть позже начала');
+export const stayPatchSchema=z.object({roomId:uuid.optional(),startsAt:z.coerce.date().optional(),endsAt:z.coerce.date().nullable().optional(),status:z.enum(['ACTIVE','COMPLETED','CANCELLED']).optional()}).strict().refine(v=>Object.keys(v).length>0,'Передайте поле');
+export const requestCreateSchema=z.object({stayId:uuid.nullable().optional(),title:z.string().trim().min(4).max(120),description:z.string().trim().min(10).max(2000),priority:z.enum(['LOW','NORMAL','HIGH']).default('NORMAL')}).strict();
+export const requestPatchSchema=z.object({title:z.string().trim().min(4).max(120).optional(),description:z.string().trim().min(10).max(2000).optional(),priority:z.enum(['LOW','NORMAL','HIGH']).optional(),status:z.enum(['OPEN','IN_PROGRESS','RESOLVED','REJECTED']).optional(),adminNote:z.string().max(1000).nullable().optional()}).strict().refine(v=>Object.keys(v).length>0,'Передайте поле');

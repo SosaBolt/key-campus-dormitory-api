@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101916">
+  <title>Key Campus — управление общежитием</title>
+  <link rel="stylesheet" href="/styles.css?v=16">
+  <script src="/app.js?v=14" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="/" aria-label="На главную"><span class="brand-mark">K</span><span>Key Campus</span></a>
+      <div class="side-label">УПРАВЛЕНИЕ</div>
+      <nav class="side-nav">
+        <a class="nav-item active" href="#overview"><span class="nav-icon">⌂</span>Обзор</a>
+        <a class="nav-item hidden" href="#urgent-alerts" id="urgent-nav"><span class="nav-icon">♢</span>Срочные заявки <span class="nav-count" id="urgent-nav-count">0</span></a>
+        <a class="nav-item" href="#occupancy"><span class="nav-icon">◔</span>Аналитика</a>
+        <a class="nav-item" href="#floor-map"><span class="nav-icon">▧</span>Карта этажей</a>
+        <a class="nav-item" href="#rooms"><span class="nav-icon">▦</span>Комнаты</a>
+        <a class="nav-item" href="#stays"><span class="nav-icon">↗</span>Проживания</a>
+        <a class="nav-item hidden" href="#residents" id="residents-nav"><span class="nav-icon">♙</span>Жильцы</a>
+        <a class="nav-item" href="#requests"><span class="nav-icon">▤</span>Заявки <span class="nav-count" id="request-count">0</span></a>
+        <a class="nav-item hidden" href="#audit-log" id="audit-nav"><span class="nav-icon">◷</span>Журнал действий</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><span class="help-icon">✳</span><strong>Нужна помощь?</strong><p>Создай заявку — администрация увидит её в системе.</p></div>
+        <div class="side-foot"><span class="online-dot"></span>Система работает</div>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <div class="crumbs"><span>Общежитие</span><span class="crumb-sep">/</span><strong id="page-crumb">Обзор</strong></div>
+        <div class="top-actions"><span class="today" id="today"></span><button class="icon-button" id="refresh-button" title="Обновить данные" aria-label="Обновить данные">↻</button><button class="profile-chip" id="profile-chip"><span class="avatar" id="avatar">Г</span><span class="profile-name" id="profile-name">Гость</span><span class="chevron">⌄</span></button></div>
+      </header>
+
+      <section class="auth-view" id="auth-view">
+        <div class="auth-art"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-building"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><div class="art-caption"><span class="eyebrow">ПОРЯДОК НАЧИНАЕТСЯ ДОМА</span><h1>Твоё место.<br>Твой комфорт.</h1><p>Удобное пространство для жизни, учёбы и новых знакомств.</p></div></div>
+        <div class="auth-panel"><div class="auth-box"><div class="mobile-brand"><span class="brand-mark">K</span> Key Campus</div><span class="eyebrow green">ЛИЧНЫЙ КАБИНЕТ</span><h2 id="auth-title">С возвращением</h2><p class="muted" id="auth-subtitle">Войди, чтобы управлять своим проживанием.</p>
+          <div class="auth-tabs"><button class="auth-tab selected" data-mode="login">Войти</button><button class="auth-tab" data-mode="register">Создать аккаунт</button></div>
+          <form id="auth-form" class="form-stack"><label id="name-wrap" class="field hidden">Имя и фамилия<input name="fullName" autocomplete="name" placeholder="Например, Анна Иванова" minlength="2" maxlength="120"></label><label class="field">Электронная почта<input name="email" type="email" autocomplete="email" placeholder="name@example.com" required></label><label class="field">Пароль<input name="password" type="password" autocomplete="current-password" placeholder="Не менее 10 символов" required minlength="10" maxlength="128"></label><button class="primary-button full-button" type="submit"><span id="auth-submit">Войти в кабинет</span><span>→</span></button><div class="form-error" id="auth-error" role="alert"></div></form>
+          <div class="auth-note"><span>▣</span> Защищённый доступ с разграничением ролей</div>
+        </div></div>
+      </section>
+
+      <section class="dashboard hidden" id="dashboard">
+        <div class="welcome-row"><div><span class="eyebrow green">ОБЩЕЖИТИЕ · <span id="date-label"></span></span><h1>Добро пожаловать, <span id="welcome-name">сосед</span></h1><p class="muted">Управляй проживанием, комнатами и обращениями в одном месте.</p></div><div class="welcome-actions"><button class="primary-button admin-action hidden" id="checkin-jump"><span>＋</span> Заселить жильца</button><button class="primary-button" id="new-request-jump"><span>＋</span> Новая заявка</button></div></div>
+
+        <div class="stat-grid" id="overview">
+          <article class="stat-card"><div class="stat-top"><span class="stat-icon sage">▦</span><span class="stat-trend">ЖИЛОЙ ФОНД</span></div><div class="stat-value" id="stat-rooms">—</div><div class="stat-label">комнат в системе</div><div class="stat-foot"><span class="mini-dots">● ● ●</span> Информация обновлена</div></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-icon amber">⌂</span><span class="stat-trend">РАЗМЕЩЕНИЕ</span></div><div class="stat-value" id="stat-stays">—</div><div class="stat-label">активных заселений</div><div class="stat-foot">Данные по текущему проживанию</div></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-icon blue">▤</span><span class="stat-trend">ОБРАЩЕНИЯ</span></div><div class="stat-value" id="stat-open">—</div><div class="stat-label">заявок в работе</div><div class="stat-foot">Открытые и назначенные</div></article>
+          <article class="stat-card profile-stat"><div class="stat-top"><span class="stat-icon lilac">✳</span><span class="stat-trend">ТВОЙ ПРОФИЛЬ</span></div><div class="stat-value stat-role" id="stat-role">USER</div><div class="stat-label" id="stat-email">—</div><div class="stat-foot"><span class="online-dot"></span>Аккаунт подтверждён</div></article>
+        </div>
+
+        <section class="panel occupancy-panel" id="occupancy"><div class="panel-head"><div><span class="eyebrow green">АНАЛИТИКА В РЕАЛЬНОМ ВРЕМЕНИ</span><h2>Пульс общежития</h2></div><span class="soft-count" id="occupancy-total">0 комнат</span></div><div class="occupancy-layout"><div class="occupancy-overview"><div class="occupancy-ring" id="occupancy-ring"><div class="occupancy-ring-content"><strong id="occupancy-percent">0%</strong><span>мест занято</span></div></div><div class="occupancy-totals"><strong id="occupancy-beds">0 из 0 мест</strong><span id="occupancy-free">0 свободно</span></div></div><div class="building-list" id="building-list"></div></div></section>
+
+        <section class="panel urgent-panel hidden" id="urgent-alerts"><div class="panel-head"><div><span class="eyebrow red-eyebrow">ТРЕБУЮТ ВНИМАНИЯ</span><h2>Срочные заявки</h2></div><span class="urgent-count" id="urgent-total">0</span></div><div class="urgent-list" id="urgent-list"></div></section>
+
+        <section class="panel floor-map-panel" id="floor-map"><div class="panel-head"><div><span class="eyebrow green">НАВИГАЦИЯ ПО ОБЩЕЖИТИЮ</span><h2>Карта этажей</h2></div><label class="room-filter"><span>Корпус</span><select id="map-building" aria-label="Выберите корпус"><option value="all">Все корпуса</option></select></label></div><div class="floor-map-content" id="floor-map-content"></div><div class="map-legend"><span><i class="legend-dot free"></i>Есть свободные места</span><span><i class="legend-dot full"></i>Мест нет</span></div></section>
+
+        <div class="content-grid">
+          <section class="panel rooms-panel" id="rooms"><div class="panel-head"><div><span class="eyebrow green">ЖИЛОЙ ФОНД</span><h2>Комнаты</h2></div><div class="panel-tools"><div class="search-mini"><span>⌕</span><input id="room-search" placeholder="Найти комнату"></div><label class="room-filter"><span>Показать</span><select id="room-filter" aria-label="Фильтр комнат"><option value="all">Все комнаты</option><option value="available">Свободные места</option><option value="full">Полные комнаты</option></select></label><button class="icon-button subtle" id="reload-data" title="Обновить">↻</button></div></div><div class="room-list" id="room-list"></div><div class="empty-state hidden" id="rooms-empty">Комнаты пока не добавлены.</div></section>
+          <section class="panel stay-panel" id="stays"><div class="panel-head"><div><span class="eyebrow green">ТВОЙ АДРЕС</span><h2>Проживания</h2></div><div class="stay-panel-tools"><label class="room-filter"><span>Показать</span><select id="stay-filter" aria-label="Фильтр истории проживания"><option value="active">Активные</option><option value="history">История</option><option value="all">Все</option></select></label><span class="status-pill neutral" id="stay-status">Нет заселения</span></div></div><div id="stay-list" class="stay-list"></div></section>
+        </div>
+
+        <div class="lower-grid">
+          <section class="panel request-panel" id="requests"><div class="panel-head"><div><span class="eyebrow green">ОБРАТНАЯ СВЯЗЬ</span><h2>Заявки на обслуживание</h2></div><span class="soft-count" id="request-total">0 заявок</span></div><form id="request-form" class="request-form"><label class="field">Что случилось?<input name="title" required minlength="4" maxlength="120" placeholder="Например, не работает свет"></label><label class="field">Опиши проблему<textarea name="description" required minlength="10" maxlength="2000" rows="3" placeholder="Добавь детали, чтобы мы быстрее помогли"></textarea></label><div class="request-form-bottom"><label class="field priority-field">Приоритет<select name="priority"><option value="LOW">Низкий</option><option value="NORMAL" selected>Обычный</option><option value="HIGH">Высокий</option></select></label><button class="primary-button" type="submit">Отправить заявку <span>→</span></button></div><div class="form-error" id="request-error" role="alert"></div></form><div class="request-list" id="request-list"></div></section>
+          <aside class="side-column"><section class="notice-card"><div class="notice-spark">✳</div><span class="eyebrow">ПРОСТРАНСТВО ДЛЯ ЖИЗНИ</span><h3>Забота — это просто</h3><p>Сообщай о бытовых проблемах здесь. Администратор увидит обращение и обновит его статус.</p><div class="notice-line"><span></span><span></span><span></span><span></span><span></span></div></section>
+            <section class="panel admin-panel hidden" id="admin-panel"><div class="panel-head"><div><span class="eyebrow green">УПРАВЛЕНИЕ</span><h2>Инструменты администратора</h2></div><span class="admin-badge">ADMIN</span></div><details><summary>＋ Добавить комнату</summary><form id="room-form" class="form-stack compact-form"><label class="field">Номер<input name="number" required maxlength="20" placeholder="Например, 305"></label><div class="two-fields"><label class="field">Этаж<input name="floor" type="number" min="0" max="100" required value="1"></label><label class="field">Мест<input name="beds" type="number" min="1" max="20" required value="2"></label></div><label class="field">Корпус<input name="building" required maxlength="60" placeholder="Корпус А"></label><button class="primary-button full-button" type="submit">Создать комнату</button><div class="form-error" id="room-error"></div></form></details><details id="stay-details"><summary>＋ Заселить жильца</summary><form id="stay-form" class="form-stack compact-form"><label class="field">Жилец<select name="userId" id="stay-user-select" required><option value="">Выберите жильца</option></select></label><label class="field">Свободная комната<select name="roomId" id="stay-room-select" required><option value="">Выберите комнату</option></select></label><button class="primary-button full-button" type="submit">Подтвердить заселение</button><div class="form-error" id="stay-error"></div></form></details><p class="admin-hint">Статусы заявок меняются прямо в списке обращений.</p></section>
+          </aside>
+        </div>
+        <section class="panel residents-panel hidden admin-only" id="residents"><div class="panel-head"><div><span class="eyebrow green">УЧЁТ ПРОЖИВАЮЩИХ</span><h2>Поиск жильца</h2></div><div class="search-mini resident-search"><span>⌕</span><input id="resident-search" type="search" placeholder="Имя, email или комната"></div></div><div class="resident-grid" id="resident-list"></div></section>
+        <section class="panel audit-panel hidden admin-only" id="audit-log"><div class="panel-head"><div><span class="eyebrow green">ПРОЗРАЧНОСТЬ УПРАВЛЕНИЯ</span><h2>Журнал действий</h2></div><span class="soft-count">Последние события</span></div><div class="audit-list" id="audit-list"></div></section>
+        <footer class="footer"><span>Key Campus <span class="muted">Система управления общежитием</span></span><button class="text-button" id="logout-button">Выйти из аккаунта ↗</button></footer>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status"></div>
+</body>
+</html>

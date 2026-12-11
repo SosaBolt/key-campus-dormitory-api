@@ -1,0 +1,111 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  user
+  admin
+}
+
+enum StayStatus {
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum RequestStatus {
+  OPEN
+  IN_PROGRESS
+  RESOLVED
+  REJECTED
+}
+
+enum RequestPriority {
+  LOW
+  NORMAL
+  HIGH
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique @db.VarChar(255)
+  fullName     String   @db.VarChar(120)
+  passwordHash String   @db.VarChar(255)
+  role         UserRole @default(user)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  stays        Stay[]
+  requests     MaintenanceRequest[]
+  auditLogs    AuditLog[] @relation("AuditActor")
+
+  @@index([role])
+}
+
+model Room {
+  id          String   @id @default(uuid()) @db.Uuid
+  number      String   @unique @db.VarChar(20)
+  floor       Int
+  beds        Int
+  building    String   @db.VarChar(60)
+  description String?  @db.VarChar(500)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  stays       Stay[]
+
+  @@index([building, floor])
+}
+
+model Stay {
+  id        String     @id @default(uuid()) @db.Uuid
+  userId    String     @db.Uuid
+  roomId    String     @db.Uuid
+  startsAt  DateTime
+  endsAt    DateTime?
+  status    StayStatus @default(ACTIVE)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+  user      User       @relation(fields: [userId], references: [id], onDelete: Restrict)
+  room      Room       @relation(fields: [roomId], references: [id], onDelete: Restrict)
+  requests  MaintenanceRequest[]
+
+  @@index([userId, status])
+  @@index([roomId, status])
+  @@index([startsAt, endsAt])
+}
+
+model MaintenanceRequest {
+  id          String          @id @default(uuid()) @db.Uuid
+  userId      String          @db.Uuid
+  stayId      String?         @db.Uuid
+  title       String          @db.VarChar(120)
+  description String          @db.VarChar(2000)
+  priority    RequestPriority @default(NORMAL)
+  status      RequestStatus   @default(OPEN)
+  adminNote   String?         @db.VarChar(1000)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+  user        User            @relation(fields: [userId], references: [id], onDelete: Restrict)
+  stay        Stay?           @relation(fields: [stayId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([status, priority])
+}
+
+model AuditLog {
+  id        String   @id @default(uuid()) @db.Uuid
+  actorId   String?  @db.Uuid
+  action    String   @db.VarChar(60)
+  entity    String   @db.VarChar(40)
+  entityId  String?  @db.Uuid
+  details   Json?
+  createdAt DateTime @default(now())
+  actor     User?    @relation("AuditActor", fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([entity, entityId])
+}

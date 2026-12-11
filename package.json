@@ -1,0 +1,31 @@
+{
+  "name": "dormitory-rest-api",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "prisma generate && prisma migrate deploy && node --watch src/server.js",
+    "start": "prisma generate && prisma migrate deploy && node src/server.js",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "node prisma/seed.js",
+    "db:studio": "prisma studio",
+    "check": "node --check src/server.js"
+  },
+  "dependencies": {
+    "@prisma/client": "6.19.0",
+    "argon2": "0.44.0",
+    "cors": "2.8.5",
+    "dotenv": "16.6.1",
+    "express": "5.1.0",
+    "helmet": "8.1.0",
+    "jsonwebtoken": "9.0.2",
+    "zod": "4.1.12"
+  },
+  "devDependencies": {
+    "prisma": "6.19.0"
+  },
+  "engines": {
+    "node": ">=22.11.0"
+  }
+}

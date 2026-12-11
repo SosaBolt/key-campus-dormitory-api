@@ -1,0 +1,3 @@
+import jwt from 'jsonwebtoken'; import {env} from '../config/env.js'; import {HttpError} from '../utils/http-error.js';
+export function requireAuth(req,res,next){const [scheme,token]=(req.get('authorization')||'').split(' ');if(scheme!=='Bearer'||!token)return next(new HttpError(401,'Требуется Bearer-токен'));try{const p=jwt.verify(token,env.JWT_SECRET,{algorithms:['HS256']});if(typeof p.sub!=='string'||!['user','admin'].includes(p.role))throw Error();req.user={id:p.sub,role:p.role};next()}catch{return next(new HttpError(401,'Токен недействителен или истёк'))}}
+export const requireRole=(...roles)=>(req,res,next)=>!req.user?next(new HttpError(401,'Требуется аутентификация')):!roles.includes(req.user.role)?next(new HttpError(403,'Недостаточно прав')):next();
